@@ -10,7 +10,7 @@
     <link rel="icon" type="image/png" href="/assets/images/favicon/favicon.png">
     
     <!-- TailwindCSS via CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
     <script>
         tailwind.config = {
             darkMode: 'class',
@@ -45,14 +45,14 @@
     <link rel="stylesheet" href="/assets/css/styles.css">
     
     <!-- Prism.js for syntax highlighting -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.24.1/themes/prism-tomorrow.min.css">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.24.1/prism.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
     
     <!-- Marked.js for Markdown rendering -->
-    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked@15.0.7/marked.min.js"></script>
     
     <!-- Alpine.js for interactive tabs -->
-    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.9/dist/cdn.min.js"></script>
     
     <!-- Custom styles -->
     <style>
@@ -1307,18 +1307,25 @@ document.addEventListener('DOMContentLoaded', () => {
         block.style.transition = 'all 0.2s cubic-bezier(0.37, 0, 0.63, 1)';
     });
 
-    // Convert shell code blocks to command prompts with quick transitions
+    // Convert shell code blocks to command prompts using DOM APIs (no innerHTML)
     document.querySelectorAll('code[class*="language-shell"]').forEach((block) => {
         if (block.parentElement.tagName === 'PRE') {
             const lines = block.textContent.split('\n');
-            const formattedLines = lines.map(line => {
+            const fragment = document.createDocumentFragment();
+            lines.forEach((line, i) => {
+                if (i > 0) fragment.appendChild(document.createTextNode('\n'));
+                const span = document.createElement('span');
                 if (line.trim().startsWith('$') || line.trim().startsWith('>')) {
-                    return `<span class="command-prompt">${line.trim().substring(2)}</span>`;
+                    span.className = 'command-prompt';
+                    span.textContent = line.trim().substring(2);
                 } else {
-                    return `<span class="terminal-output">${line}</span>`;
+                    span.className = 'terminal-output';
+                    span.textContent = line;
                 }
+                fragment.appendChild(span);
             });
-            block.innerHTML = formattedLines.join('\n');
+            block.textContent = '';
+            block.appendChild(fragment);
         }
     });
 
@@ -1344,15 +1351,16 @@ document.addEventListener('DOMContentLoaded', () => {
         item.style.transition = 'all 0.2s cubic-bezier(0.37, 0, 0.63, 1)';
     });
 
-    // Add smooth page transitions
+    // Add smooth page transitions (respects modifier keys and non-left clicks)
     document.querySelectorAll('a').forEach(link => {
         if (link.hostname === window.location.hostname) {
             link.addEventListener('click', e => {
+                if (e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
                 e.preventDefault();
                 document.body.style.opacity = '0';
                 document.body.style.transform = 'translateY(10px)';
                 document.body.style.transition = 'all 0.2s cubic-bezier(0.37, 0, 0.63, 1)';
-                
+
                 setTimeout(() => {
                     window.location.href = link.href;
                 }, 200);
