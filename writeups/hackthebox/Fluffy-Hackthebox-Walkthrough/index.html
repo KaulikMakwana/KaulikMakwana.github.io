@@ -564,27 +564,7 @@
             </header>
 
             
-            <!-- Flag Gate -->
-            <div id="flag-gate" class="w-full" data-aos="fade-up" data-aos-delay="1000">
-                <div class="glass border border-cyber-green/20 rounded-xl p-6 sm:p-10 max-w-xl mx-auto text-center">
-                    <div class="text-cyber-green text-4xl sm:text-5xl mb-4 opacity-80">&#x1f512;</div>
-                    <h2 class="text-cyber-green font-bold text-xl sm:text-2xl mb-3 font-mono">Access Restricted</h2>
-                    <p class="text-gray-400 font-mono text-xs sm:text-sm mb-6">This writeup is flag-protected.<br>Prove you've rooted the box to continue.</p>
-                    <div class="flex flex-col sm:flex-row items-center gap-3 justify-center">
-                        <label for="flag-input" class="text-cyber-green font-mono text-sm whitespace-nowrap">> root.txt:</label>
-                        <input type="text" id="flag-input" placeholder="paste flag hash" autocomplete="off" spellcheck="false"
-                            class="bg-cyber-black/80 border border-cyber-green/30 rounded-lg px-4 py-2 font-mono text-sm text-gray-200 focus:border-cyber-green focus:outline-none w-full sm:w-72 placeholder-gray-600">
-                        <button id="flag-submit"
-                            class="bg-cyber-green/10 border border-cyber-green/30 text-cyber-green font-mono text-sm px-5 py-2 rounded-lg hover:bg-cyber-green/20 hover:border-cyber-green/50 transition-all duration-200 whitespace-nowrap">
-                            Verify
-                        </button>
-                    </div>
-                    <p id="flag-error" class="hidden text-red-400 font-mono text-xs mt-4">> Access denied. Invalid flag.</p>
-                </div>
-            </div>
-            
-
-            <div id="writeup-content" class="markdown-content prose prose-invert max-w-none font-mono text-xs sm:text-sm w-full" style="display:none" data-aos="fade-up" data-aos-delay="1000">
+            <div class="markdown-content prose prose-invert max-w-none font-mono text-xs sm:text-sm w-full" data-aos="fade-up" data-aos-delay="1000">
                 <style>
                     .markdown-content h2 {
                         @apply terminal-title text-2xl sm:text-3xl font-bold mt-8 mb-4 text-cyber-green;
@@ -921,6 +901,7 @@ faketime <span class="s1">'Mon Jun 23 22:01:00 2025'</span> certipy-ad req <span
 <p><em>This walkthrough demonstrates a full compromise of a modern AD environment using chained misconfigurations and credential abuse. Always test in authorized environments.</em></p>
 
             </div>
+            
 
             <!-- Navigation Buttons -->
             <div class="mt-8 sm:mt-12 flex flex-col md:flex-row items-center justify-between gap-3 sm:gap-4" data-aos="fade-up" data-aos-duration="600">
@@ -1473,58 +1454,6 @@ faketime <span class="s1">'Mon Jun 23 22:01:00 2025'</span> certipy-ad req <span
     }
 }
 </style>
-
-
-<script>
-(function() {
-    var FLAG_HASH = 'a1c4e38760f8bf22d63b638d83dfd1e39348577dac1b1dfb4d8d649c6988a56c';
-    var STORAGE_KEY = 'writeup-flag-' + window.location.pathname;
-
-    function revealContent() {
-        var gate = document.getElementById('flag-gate');
-        var content = document.getElementById('writeup-content');
-        if (gate) gate.style.display = 'none';
-        if (content) content.style.display = 'block';
-    }
-
-    if (localStorage.getItem(STORAGE_KEY) === FLAG_HASH) {
-        document.addEventListener('DOMContentLoaded', revealContent);
-    } else {
-        document.addEventListener('DOMContentLoaded', function() {
-            var submitBtn = document.getElementById('flag-submit');
-            var input = document.getElementById('flag-input');
-            var error = document.getElementById('flag-error');
-
-            function verify() {
-                var value = input.value.trim();
-                if (!value) return;
-                crypto.subtle.digest('SHA-256', new TextEncoder().encode(value)).then(function(buf) {
-                    var hash = Array.from(new Uint8Array(buf)).map(function(b) {
-                        return b.toString(16).padStart(2, '0');
-                    }).join('');
-                    if (hash === FLAG_HASH) {
-                        localStorage.setItem(STORAGE_KEY, FLAG_HASH);
-                        revealContent();
-                    } else {
-                        error.classList.remove('hidden');
-                        input.classList.add('border-red-400');
-                        setTimeout(function() {
-                            error.classList.add('hidden');
-                            input.classList.remove('border-red-400');
-                        }, 2000);
-                    }
-                });
-            }
-
-            submitBtn.addEventListener('click', verify);
-            input.addEventListener('keydown', function(e) {
-                if (e.key === 'Enter') verify();
-            });
-        });
-    }
-})();
-</script>
-
 
 <script>
 document.addEventListener('DOMContentLoaded', () => {
