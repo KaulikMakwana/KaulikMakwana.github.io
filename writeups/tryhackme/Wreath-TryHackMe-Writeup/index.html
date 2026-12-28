@@ -22,6 +22,7 @@
 <title>Wreath TryHackMe Writeup | Kaulik Makwana</title>
 <meta name="generator" content="Jekyll v3.10.0" />
 <meta property="og:title" content="Wreath TryHackMe Writeup" />
+<meta name="author" content="Kaulik Makwana" />
 <meta property="og:locale" content="en_US" />
 <meta name="description" content="Overview TryHackMe Active Directory Environment Compromise &amp; Pivoting Writeup" />
 <meta property="og:description" content="Overview TryHackMe Active Directory Environment Compromise &amp; Pivoting Writeup" />
@@ -32,8 +33,10 @@
 <meta property="article:published_time" content="2025-04-25T00:00:00+00:00" />
 <meta name="twitter:card" content="summary" />
 <meta property="twitter:title" content="Wreath TryHackMe Writeup" />
+<meta name="twitter:site" content="@" />
+<meta name="twitter:creator" content="@Kaulik Makwana" />
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"BlogPosting","dateModified":"2025-04-25T00:00:00+00:00","datePublished":"2025-04-25T00:00:00+00:00","description":"Overview TryHackMe Active Directory Environment Compromise &amp; Pivoting Writeup","headline":"Wreath TryHackMe Writeup","mainEntityOfPage":{"@type":"WebPage","@id":"https://kaulikmakwana.github.io/writeups/tryhackme/Wreath-TryHackMe-Writeup/"},"url":"https://kaulikmakwana.github.io/writeups/tryhackme/Wreath-TryHackMe-Writeup/"}</script>
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Kaulik Makwana","url":"https://kaulikmakwana.github.io"},"dateModified":"2025-04-25T00:00:00+00:00","datePublished":"2025-04-25T00:00:00+00:00","description":"Overview TryHackMe Active Directory Environment Compromise &amp; Pivoting Writeup","headline":"Wreath TryHackMe Writeup","mainEntityOfPage":{"@type":"WebPage","@id":"https://kaulikmakwana.github.io/writeups/tryhackme/Wreath-TryHackMe-Writeup/"},"url":"https://kaulikmakwana.github.io/writeups/tryhackme/Wreath-TryHackMe-Writeup/"}</script>
 <!-- End Jekyll SEO tag -->
 
 
@@ -235,6 +238,16 @@
     .table-wrapper{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:1.5rem 0;}
     .table-wrapper table{margin:0;}
 
+    /* ===== TABLE OF CONTENTS ===== */
+    .toc{background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:10px;padding:1.25rem 1.5rem;margin-bottom:2.5rem;}
+    .toc-title{font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--text-muted);letter-spacing:.1em;text-transform:uppercase;margin-bottom:.75rem;}
+    .toc ul{list-style:none;padding:0;margin:0;}
+    .toc li{margin:.3rem 0;}
+    .toc li a{font-size:.85rem;color:var(--text-secondary);transition:color .15s;border:none;}
+    .toc li a:hover{color:var(--accent);}
+    .toc ul ul{padding-left:1.25rem;}
+    .toc ul ul li a{font-size:.8rem;color:var(--text-muted);}
+
     /* ===== ARTICLE NAV ===== */
     .article-nav{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-top:3rem;padding-top:2rem;border-top:1px solid var(--border);}
     .article-nav a{display:inline-flex;align-items:center;gap:.4rem;font-size:.85rem;color:var(--text-muted);padding:.5rem 1rem;border:1px solid var(--border);border-radius:8px;transition:all .15s;}
@@ -301,6 +314,9 @@
         </div>
     </div>
 
+    
+    
+    <nav class="toc" id="toc"></nav>
     
     <div class="article markdown-content">
         <h1 id="section-overview">Overview</h1>
@@ -533,6 +549,30 @@ document.addEventListener('DOMContentLoaded', function() {
     document.querySelectorAll('pre').forEach(function(block) {
         block.classList.add('line-numbers');
     });
+
+    // Build table of contents
+    var toc = document.getElementById('toc');
+    if (toc) {
+        var headings = document.querySelectorAll('.markdown-content h2, .markdown-content h3');
+        if (headings.length > 2) {
+            var html = '<div class="toc-title">Contents</div><ul>';
+            var lastLevel = 2;
+            headings.forEach(function(h) {
+                var level = parseInt(h.tagName[1]);
+                var id = h.id || h.textContent.trim().toLowerCase().replace(/[^\w]+/g, '-');
+                h.id = id;
+                if (level > lastLevel) html += '<ul>';
+                if (level < lastLevel) html += '</ul>';
+                html += '<li><a href="#' + id + '">' + h.textContent.replace(/^#\s*/, '') + '</a></li>';
+                lastLevel = level;
+            });
+            if (lastLevel > 2) html += '</ul>';
+            html += '</ul>';
+            toc.innerHTML = html;
+        } else {
+            toc.style.display = 'none';
+        }
+    }
 });
 </script>
 
